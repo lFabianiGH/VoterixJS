@@ -31,7 +31,10 @@ while (intentos < 3 && !loginExitoso) {
 if (loginExitoso) {
   let opcion = "";
 
-  while (opcion !== "3") {
+  // 5. Bucle principal del sistema electoral
+  // El bucle se ejecuta mientras la opción no sea "3" (Cerrar sesión) y no sea null (cancelar prompt)
+  // Controlar el retorno de null es determinante poara evitar un bucle infinito en caso de que el usuario cancele el prompt
+  while (opcion !== "3" && opcion !== null) {
     opcion = prompt(
       "SISTEMA ELECTORAL\n" +
       "1. Registrar voto\n" +
@@ -40,6 +43,7 @@ if (loginExitoso) {
     );
 
     switch (opcion) {
+      // 6. Registro de votos
       case "1":
         let mesa = parseInt(prompt("Ingrese número de mesa (1 a " + PADRON_TOTAL_MESAS + "):"));
         let orden = parseInt(prompt("Ingrese número de orden del elector (1 a " + PADRON_TOTAL_ELECTORES_POR_MESA + "):"));
@@ -51,7 +55,7 @@ if (loginExitoso) {
           alert("Número de orden inválido.");
         }
         break;
-
+      // 7. Estadísticas de votación
       case "2":
         let porcentaje = (votosEmitidos / (PADRON_TOTAL_MESAS * PADRON_TOTAL_ELECTORES_POR_MESA)) * 100;
         let pendientes = (PADRON_TOTAL_MESAS * PADRON_TOTAL_ELECTORES_POR_MESA) - votosEmitidos;
@@ -64,10 +68,13 @@ if (loginExitoso) {
         );
         break;
 
+      // 8. Cierre de sesión por opción del usuario o cancelación del prompt
       case "3":
+      case null:
         alert("Sesión finalizada.");
         break;
 
+      // 9. Manejo de opciones inválidas (opciones diferentes a 1, 2 o 3)  
       default:
         alert("Opción no válida.");
         break;
