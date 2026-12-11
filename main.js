@@ -38,7 +38,6 @@ function iniciarSistemaElectoral() {
 function cerrarSesion() {
   console.log("Sesión finalizada.");
   loginExitoso = false;
-  comicioAbierto = false;
 }
 
 // 3.3 Función para registrar un voto
@@ -116,7 +115,14 @@ function verEstadisticas(veVotosEmitidos, vePorcentaje, vePpendientes, veElector
   alert(mensajeEstadisticas);
 }
 
-
+function cerrarComicio(ceComicioAbierto) {
+  if (!ceComicioAbierto) {
+    alert("El comicio ya está cerrado.");
+    return;
+  }
+  alert("Comicio cerrado. No se podrán registrar más votos.");
+  return false;
+}
 // 3.9 Función para construir el menú interactivo del sistema electoral
 function constructorSistema() {
   loginExitoso = iniciarSistemaElectoral();
@@ -127,7 +133,7 @@ function constructorSistema() {
     // Bucle principal del sistema electoral
     // El bucle se ejecuta mientras la opción no sea "0" (Cerrar sesión) y no sea null (cancelar prompt)
     // Controlar el retorno de null es determinante poara evitar un bucle infinito en caso de que el usuario cancele el prompt
-    while (opcion !== "3" && opcion !== null) {
+    while (opcion !== "0" && opcion !== null) {
       opcion = prompt(
         "SISTEMA ELECTORAL\n" +
         "1. Registrar voto\n" +
@@ -164,8 +170,7 @@ function constructorSistema() {
         
         // Cierre de comicio
         case "8":
-          comicioAbierto = false;
-          alert("Comicio cerrado. No se podrán registrar más votos.");
+          comicioAbierto = cerrarComicio(comicioAbierto);
           break;
 
         // Estadísticas de votación
@@ -189,6 +194,3 @@ function constructorSistema() {
   }
 
 }
-
-// 4. Ejecución del sistema electoral
-constructorSistema();
