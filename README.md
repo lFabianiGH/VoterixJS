@@ -118,4 +118,19 @@ Las credenciales se encuentran definidas en el código fuente y no existe una in
 
 Por lo tanto, la aplicación no debe utilizarse para procesos electorales reales ni para el tratamiento de información sensible.
 
-## Pos
+## Posibles mejoras futuras
+
+Entre las líneas de evolución del proyecto se pueden considerar:
+
+- Incorporación de controles para evitar la duplicación de votos.
+- Validaciones adicionales de los datos ingresados.
+- Persistencia de información.
+- Desarrollo de una interfaz gráfica más completa.
+- Ampliación de las herramientas de consulta y análisis estadístico.
+- Incorporación de nuevas funcionalidades de gestión electoral.
+
+## Autoría
+
+Proyecto desarrollado con fines educativos y de aprendizaje de programación web.
+
+**Repositorio:** [VoterixJS – GitHub](https://github.com/lFabianiGH/VoterixJS)
