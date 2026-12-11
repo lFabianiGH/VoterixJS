@@ -12,72 +12,179 @@ let votosEmitidos = 0;
 let loginExitoso = false;
 // Variable para contar los intentos de login que será obsoleta al implementar el sistema de login seguro
 let intentos = 0;
+// Flag de situación de comicio
+let comicioAbierto = true;
+// 3. Declaración de funciones
 
-// 3. Control de acceso con límite de intentos
-while (intentos < 3 && !loginExitoso) {
-  let user = prompt("Ingrese usuario:");
-  let pass = prompt("Ingrese contraseña:");
+// 3.1 Función para iniciar el sistema electoral con control de acceso
+function iniciarSistemaElectoral() {
 
-  if (user === USUARIO_CORRECTO && pass === CLAVE_CORRECTA) {
-    loginExitoso = true;
-    alert("Acceso concedido al comicio.");
-  } else {
-    intentos++;
-    alert("Credenciales incorrectas. Intento " + intentos + " de 3.");
-  }
-}
+  while (intentos < 3 && !loginExitoso) {
+    let user = prompt("Ingrese usuario:");
+    let pass = prompt("Ingrese contraseña:");
 
-// 4. Menú interactivo
-if (loginExitoso) {
-  let opcion = "";
-
-  // 5. Bucle principal del sistema electoral
-  // El bucle se ejecuta mientras la opción no sea "3" (Cerrar sesión) y no sea null (cancelar prompt)
-  // Controlar el retorno de null es determinante poara evitar un bucle infinito en caso de que el usuario cancele el prompt
-  while (opcion !== "3" && opcion !== null) {
-    opcion = prompt(
-      "SISTEMA ELECTORAL\n" +
-      "1. Registrar voto\n" +
-      "2. Ver estadísticas\n" +
-      "3. Cerrar sesión"
-    );
-
-    switch (opcion) {
-      // 6. Registro de votos
-      case "1":
-        let mesa = parseInt(prompt("Ingrese número de mesa (1 a " + PADRON_TOTAL_MESAS + "):"));
-        let orden = parseInt(prompt("Ingrese número de orden del elector (1 a " + PADRON_TOTAL_ELECTORES_POR_MESA + "):"));
-
-        if (mesa >= 1 && mesa <= PADRON_TOTAL_MESAS && orden >= 1 && orden <= PADRON_TOTAL_ELECTORES_POR_MESA) {
-          votosEmitidos++;
-          alert("Voto registrado con éxito.");
-        } else {
-          alert("Número de orden inválido.");
-        }
-        break;
-      // 7. Estadísticas de votación
-      case "2":
-        let porcentaje = (votosEmitidos / (PADRON_TOTAL_MESAS * PADRON_TOTAL_ELECTORES_POR_MESA)) * 100;
-        let pendientes = (PADRON_TOTAL_MESAS * PADRON_TOTAL_ELECTORES_POR_MESA) - votosEmitidos;
-        alert(
-          "ESTADÍSTICAS:\n" +
-          "- Padrón total: " + (PADRON_TOTAL_MESAS * PADRON_TOTAL_ELECTORES_POR_MESA) + "\n" +
-          "- Votos emitidos: " + votosEmitidos + "\n" +
-          "- Votos pendientes: " + pendientes + "\n" +
-          "- Participación: " + porcentaje.toFixed(2) + "%"
-        );
-        break;
-
-      // 8. Cierre de sesión por opción del usuario o cancelación del prompt
-      case "3":
-      case null:
-        alert("Sesión finalizada.");
-        break;
-
-      // 9. Manejo de opciones inválidas (opciones diferentes a 1, 2 o 3)  
-      default:
-        alert("Opción no válida.");
-        break;
+    if (user === USUARIO_CORRECTO && pass === CLAVE_CORRECTA) {
+      console.log("Acceso concedido al comicio.");
+      return true;
+      break;
+    } else {
+      intentos++;
+      alert("Credenciales incorrectas. Intento " + intentos + " de 3.");
     }
   }
+  return false;
 }
+
+// 3.2 Función para cerrar sesión
+function cerrarSesion() {
+  console.log("Sesión finalizada.");
+  loginExitoso = false;
+  comicioAbierto = false;
+}
+
+// 3.3 Función para registrar un voto
+function registrarVoto(comicioAbierto) {
+  if (!comicioAbierto) {
+    alert("El comicio está cerrado. No se pueden registrar más votos.");
+    return;
+  }
+
+  let mesa = parseInt(prompt("Ingrese número de mesa (1 a " + PADRON_TOTAL_MESAS + "):"));
+  let orden = parseInt(prompt("Ingrese número de orden del elector (1 a " + PADRON_TOTAL_ELECTORES_POR_MESA + "):"));
+
+  if (mesa >= 1 && mesa <= PADRON_TOTAL_MESAS && orden >= 1 && orden <= PADRON_TOTAL_ELECTORES_POR_MESA) {
+    votosEmitidos++;
+    return true;
+  } else {
+    return false;
+  }
+}
+
+// 3.4 Función para desmarcar un voto
+const desmarcarVoto = (comicioAbierto) => {
+  if (!comicioAbierto) {
+    alert("El comicio está cerrado. No se pueden desmarcar más votos.");
+    return;
+  }
+
+  let mesa = parseInt(prompt("Ingrese número de mesa (1 a " + PADRON_TOTAL_MESAS + "):"));
+  let orden = parseInt(prompt("Ingrese número de orden del elector (1 a " + PADRON_TOTAL_ELECTORES_POR_MESA + "):"));
+
+  if (mesa >= 1 && mesa <= PADRON_TOTAL_MESAS && orden >= 1 && orden <= PADRON_TOTAL_ELECTORES_POR_MESA) {
+    votosEmitidos--;
+    return true;
+  } else {
+    return false;
+  }
+}
+
+// 3.5 Función para calcular el porcentaje de participación
+const porcentaje = () => {
+  if (comicioAbierto === false) {
+    return (votosEmitidos / (PADRON_TOTAL_MESAS * PADRON_TOTAL_ELECTORES_POR_MESA)) * 100;
+  };
+  return 0;
+}
+
+// 3.6 Función para calcular los votos pendientes
+const pendientes = () => {
+  if (comicioAbierto === false) {
+    return (PADRON_TOTAL_MESAS * PADRON_TOTAL_ELECTORES_POR_MESA) - votosEmitidos;
+  }
+  return 0;
+}
+
+// 3.7 Función para calcular el total de electores
+const electoresTotales = () => {
+  return (PADRON_TOTAL_MESAS * PADRON_TOTAL_ELECTORES_POR_MESA);
+}
+
+// 3.8 Función para mostrar las estadísticas de votación 
+function verEstadisticas(veVotosEmitidos, vePorcentaje, vePpendientes, veElectoresTotales) {
+  let mensajeEstadisticas = 
+    "ESTADÍSTICAS:\n" +
+    "- Padrón total: " + veElectoresTotales + "\n" +
+    "- Votos emitidos: " + votosEmitidos + "\n" +
+    "- Votos pendientes: " + vePpendientes + "\n" +
+    "- Participación: " + vePorcentaje.toFixed(2) + "%"
+  ;
+  console.log(mensajeEstadisticas);
+  alert(mensajeEstadisticas);
+}
+
+
+// 3.9 Función para construir el menú interactivo del sistema electoral
+function constructorSistema() {
+  loginExitoso = iniciarSistemaElectoral();
+
+  if (loginExitoso) {
+    let opcion = "";
+
+    // Bucle principal del sistema electoral
+    // El bucle se ejecuta mientras la opción no sea "0" (Cerrar sesión) y no sea null (cancelar prompt)
+    // Controlar el retorno de null es determinante poara evitar un bucle infinito en caso de que el usuario cancele el prompt
+    while (opcion !== "3" && opcion !== null) {
+      opcion = prompt(
+        "SISTEMA ELECTORAL\n" +
+        "1. Registrar voto\n" +
+        "2. Desmarcar voto\n" +
+        "8. Cerrar comicio\n" +
+        "9. Ver estadísticas\n" +
+        "0. Cerrar sesión"
+      );
+
+      switch (opcion) {
+        // Registro de votos
+        case "1":
+          if (registrarVoto(comicioAbierto)) {
+            console.log("Voto registrado. Total de votos emitidos: " + votosEmitidos);
+            alert("Voto registrado con éxito.");
+          }
+          else {
+            console.log("No se pudo registrar el voto. Total de votos emitidos: " + votosEmitidos);
+            alert("No se pudo registrar el voto.");
+          }
+          break;
+
+        // Desmarcar voto
+        case "2":
+          if (desmarcarVoto(comicioAbierto)) {
+            console.log("Voto desmarcado. Total de votos emitidos: " + votosEmitidos);
+            alert("Voto desmarcado con éxito.");
+          }
+          else {
+            console.log("No se pudo desmarcar el voto. Total de votos emitidos: " + votosEmitidos);
+            alert("No se pudo desmarcar el voto.");
+          }
+          break;
+        
+        // Cierre de comicio
+        case "8":
+          comicioAbierto = false;
+          alert("Comicio cerrado. No se podrán registrar más votos.");
+          break;
+
+        // Estadísticas de votación
+        case "9":
+          verEstadisticas(votosEmitidos, porcentaje(), pendientes(), electoresTotales());
+          break;
+
+        // Cierre de sesión por opción del usuario o cancelación del prompt
+        case "0":
+        case null:
+          cerrarSesion();
+          return null;
+          break;
+
+        // Manejo de opciones inválidas (opciones inexistentes en el menú)  
+        default:
+          alert("Opción no válida.");
+          break;
+      }
+    }
+  }
+
+}
+
+// 4. Ejecución del sistema electoral
+constructorSistema();
