@@ -26,7 +26,6 @@ function iniciarSistemaElectoral() {
     if (user === USUARIO_CORRECTO && pass === CLAVE_CORRECTA) {
       console.log("Acceso concedido al comicio.");
       return true;
-      break;
     } else {
       intentos++;
       alert("Credenciales incorrectas. Intento " + intentos + " de 3.");
@@ -67,6 +66,11 @@ const desmarcarVoto = (comicioAbierto) => {
     return;
   }
 
+  if (!(votosEmitidos > 0)) {
+    alert("No hay votos para desmarcar.");
+    return;
+  }
+
   let mesa = parseInt(prompt("Ingrese número de mesa (1 a " + PADRON_TOTAL_MESAS + "):"));
   let orden = parseInt(prompt("Ingrese número de orden del elector (1 a " + PADRON_TOTAL_ELECTORES_POR_MESA + "):"));
 
@@ -79,24 +83,24 @@ const desmarcarVoto = (comicioAbierto) => {
 }
 
 // 3.5 Función para calcular el porcentaje de participación
-const porcentaje = () => {
-  if (comicioAbierto === false) {
-    return (votosEmitidos / (PADRON_TOTAL_MESAS * PADRON_TOTAL_ELECTORES_POR_MESA)) * 100;
+const porcentaje = (localComicioAbierto,localVotosEmitidos,localTotalMesas,localTotalElectoresPorMesa) => {
+  if (localComicioAbierto === false) {
+    return (localVotosEmitidos / (localTotalMesas * localTotalElectoresPorMesa)) * 100;
   };
   return 0;
 }
 
 // 3.6 Función para calcular los votos pendientes
-const pendientes = () => {
-  if (comicioAbierto === false) {
-    return (PADRON_TOTAL_MESAS * PADRON_TOTAL_ELECTORES_POR_MESA) - votosEmitidos;
+const pendientes = (localComicioAbierto,localVotosEmitidos,localTotalMesas,localTotalElectoresPorMesa) => {
+  if (localComicioAbierto === false) {
+    return (localTotalMesas * localTotalElectoresPorMesa) - localVotosEmitidos;
   }
   return 0;
 }
 
 // 3.7 Función para calcular el total de electores
-const electoresTotales = () => {
-  return (PADRON_TOTAL_MESAS * PADRON_TOTAL_ELECTORES_POR_MESA);
+const electoresTotales = (localTotalMesas,localTotalElectoresPorMesa) => {
+  return (localTotalMesas * localTotalElectoresPorMesa);
 }
 
 // 3.8 Función para mostrar las estadísticas de votación 
@@ -104,7 +108,7 @@ function verEstadisticas(veVotosEmitidos, vePorcentaje, vePpendientes, veElector
   let mensajeEstadisticas = 
     "ESTADÍSTICAS:\n" +
     "- Padrón total: " + veElectoresTotales + "\n" +
-    "- Votos emitidos: " + votosEmitidos + "\n" +
+    "- Votos emitidos: " + veVotosEmitidos + "\n" +
     "- Votos pendientes: " + vePpendientes + "\n" +
     "- Participación: " + vePorcentaje.toFixed(2) + "%"
   ;
@@ -166,7 +170,7 @@ function constructorSistema() {
 
         // Estadísticas de votación
         case "9":
-          verEstadisticas(votosEmitidos, porcentaje(), pendientes(), electoresTotales());
+          verEstadisticas(votosEmitidos, porcentaje(comicioAbierto, votosEmitidos, PADRON_TOTAL_MESAS, PADRON_TOTAL_ELECTORES_POR_MESA), pendientes(comicioAbierto, votosEmitidos, PADRON_TOTAL_MESAS, PADRON_TOTAL_ELECTORES_POR_MESA), electoresTotales(PADRON_TOTAL_MESAS, PADRON_TOTAL_ELECTORES_POR_MESA));
           break;
 
         // Cierre de sesión por opción del usuario o cancelación del prompt
