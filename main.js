@@ -8,17 +8,19 @@ const PADRON_TOTAL_ELECTORES_POR_MESA = 350;
 
 // Variable para contar los votos emitidos
 let votosEmitidos = 0;
+
 // Variable para controlar el estado del login que será obsoleta al implementar el sistema de login seguro
 let loginExitoso = false;
-// Variable para contar los intentos de login que será obsoleta al implementar el sistema de login seguro
-let intentos = 0;
+
 // Flag de situación de comicio
 let comicioAbierto = true;
+
+
 // 3. Declaración de funciones
 
 // 3.1 Función para iniciar el sistema electoral con control de acceso
-function iniciarSistemaElectoral() {
-
+function iniciarSistemaElectoral(loginExitoso) {
+  let intentos = 0;
   while (intentos < 3 && !loginExitoso) {
     let user = prompt("Ingrese usuario:");
     let pass = prompt("Ingrese contraseña:");
@@ -35,7 +37,7 @@ function iniciarSistemaElectoral() {
 }
 
 // 3.2 Función para cerrar sesión
-function cerrarSesion() {
+function cerrarSesion(loginExitoso) {
   console.log("Sesión finalizada.");
   loginExitoso = false;
 }
@@ -82,33 +84,28 @@ const desmarcarVoto = (comicioAbierto) => {
 }
 
 // 3.5 Función para calcular el porcentaje de participación
-const porcentaje = (localComicioAbierto,localVotosEmitidos,localTotalMesas,localTotalElectoresPorMesa) => {
-  if (localComicioAbierto === false) {
-    return (localVotosEmitidos / (localTotalMesas * localTotalElectoresPorMesa)) * 100;
-  };
-  return 0;
-}
+const porcentaje = (localComicioAbierto, localVotosEmitidos, localTotalMesas, localTotalElectoresPorMesa) =>
+  localComicioAbierto === false
+    ? (localVotosEmitidos / (localTotalMesas * localTotalElectoresPorMesa)) * 100
+    : 0;
 
 // 3.6 Función para calcular los votos pendientes
-const pendientes = (localComicioAbierto,localVotosEmitidos,localTotalMesas,localTotalElectoresPorMesa) => {
-  if (localComicioAbierto === false) {
-    return (localTotalMesas * localTotalElectoresPorMesa) - localVotosEmitidos;
-  }
-  return 0;
-}
+const pendientes = (localComicioAbierto, localVotosEmitidos, localTotalMesas, localTotalElectoresPorMesa) =>
+  localComicioAbierto === false
+    ? (localTotalMesas * localTotalElectoresPorMesa) - localVotosEmitidos
+    : 0;
 
+    
 // 3.7 Función para calcular el total de electores
-const electoresTotales = (localTotalMesas,localTotalElectoresPorMesa) => {
-  return (localTotalMesas * localTotalElectoresPorMesa);
-}
+const electoresTotales = (localTotalMesas, localTotalElectoresPorMesa) => localTotalMesas * localTotalElectoresPorMesa;
 
 // 3.8 Función para mostrar las estadísticas de votación 
-function verEstadisticas(veVotosEmitidos, vePorcentaje, vePpendientes, veElectoresTotales) {
+function verEstadisticas(veVotosEmitidos, vePorcentaje, vePendientes, veElectoresTotales) {
   let mensajeEstadisticas = 
     "ESTADÍSTICAS:\n" +
     "- Padrón total: " + veElectoresTotales + "\n" +
     "- Votos emitidos: " + veVotosEmitidos + "\n" +
-    "- Votos pendientes: " + vePpendientes + "\n" +
+    "- Votos pendientes: " + vePendientes + "\n" +
     "- Participación: " + vePorcentaje.toFixed(2) + "%"
   ;
   console.log(mensajeEstadisticas);
@@ -125,14 +122,14 @@ function cerrarComicio(ceComicioAbierto) {
 }
 // 3.9 Función para construir el menú interactivo del sistema electoral
 function constructorSistema() {
-  loginExitoso = iniciarSistemaElectoral();
+  loginExitoso = iniciarSistemaElectoral(loginExitoso);
 
   if (loginExitoso) {
     let opcion = "";
 
     // Bucle principal del sistema electoral
     // El bucle se ejecuta mientras la opción no sea "0" (Cerrar sesión) y no sea null (cancelar prompt)
-    // Controlar el retorno de null es determinante poara evitar un bucle infinito en caso de que el usuario cancele el prompt
+    // Controlar el retorno de null es determinante para evitar un bucle infinito en caso de que el usuario cancele el prompt
     while (opcion !== "0" && opcion !== null) {
       opcion = prompt(
         "SISTEMA ELECTORAL\n" +
@@ -181,9 +178,8 @@ function constructorSistema() {
         // Cierre de sesión por opción del usuario o cancelación del prompt
         case "0":
         case null:
-          cerrarSesion();
+          loginExitoso = cerrarSesion(loginExitoso);
           return null;
-          break;
 
         // Manejo de opciones inválidas (opciones inexistentes en el menú)  
         default:
