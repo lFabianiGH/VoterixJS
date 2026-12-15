@@ -13,6 +13,8 @@ const padron = [
   [44444444, 'Carlos', 4, 1, false],
   [33333333, 'Sofía', 4, 2, false],
   [22222222, 'Diego', 5, 1, false],
+  [10000000, 'Valentina', 5, 2, false],
+  [10000000, 'Valentina', 5, 2, false],
   [10000000, 'Valentina', 5, 2, false]
 ]
 const PADRON_TOTAL_MESAS = 32
@@ -31,7 +33,7 @@ let comicioAbierto = true
 
 // 3. Declaración de funciones
 
-// 3.1 Función para iniciar el sistema electoral con control de acceso
+// 3.1. Función para iniciar el sistema electoral con control de acceso
 function iniciarSistemaElectoral(loginExitoso) {
   let intentos = 0
   while (intentos < 3 && !loginExitoso) {
@@ -49,13 +51,13 @@ function iniciarSistemaElectoral(loginExitoso) {
   return false
 }
 
-// 3.2 Función para cerrar sesión
+// 3.2. Función para cerrar sesión
 function cerrarSesion(loginExitoso) {
   console.log('Sesión finalizada.')
   loginExitoso = false
 }
 
-// 3.3 Función para registrar un voto
+// 3.3. Función para registrar un voto
 function registrarVoto(comicioAbierto) {
   if (!comicioAbierto) {
     alert('El comicio está cerrado. No se pueden registrar más votos.')
@@ -93,7 +95,7 @@ function registrarVoto(comicioAbierto) {
   }
 }
 
-// 3.4 Función para desmarcar un voto
+// 3.4. Función para desmarcar un voto
 const desmarcarVoto = comicioAbierto => {
   if (!comicioAbierto) {
     alert('El comicio está cerrado. No se pueden desmarcar más votos.')
@@ -117,7 +119,7 @@ const desmarcarVoto = comicioAbierto => {
   console.log('-----------------------------------------------------------')
 
 
- // desmarcado del voto en el padrón y presentación de estado del padrón después de la operación de desmarcado
+  // desmarcado del voto en el padrón y presentación de estado del padrón después de la operación de desmarcado
   if (encontrado[0][4] === -1) {
     alert('Elector no encontrado en el padrón.')
     console.log('============================================================')
@@ -157,9 +159,21 @@ const pendientes = (
     ? localTotalMesas * localTotalElectoresPorMesa - localVotosEmitidos
     : 0
 
-// 3.7 Función para calcular el total de electores
-const electoresTotales = (localTotalMesas, localTotalElectoresPorMesa) =>
-  localTotalMesas * localTotalElectoresPorMesa
+// 3.7. Función para calcular el total de electores
+// funcion que calcula la cantidad total de electores.
+//
+// Versión 1: usando la función de flecha y el operador ternario sin arrays
+// const electoresTotales = (localTotalMesas, localTotalElectoresPorMesa) =>
+//   localTotalMesas * localTotalElectoresPorMesa
+// ---------------------------------------------------------------------------
+// A continuación se presenta la versión 2 de la función electoresTotales, 
+// que devuelve un la cantidad total de electores a partir del método Length
+const electoresTotales = (padron) => {
+  let totalElectores = padron.length
+  return totalElectores
+}
+
+  
 
 // 3.8 Función para mostrar las estadísticas de votación
 function verEstadisticas(
