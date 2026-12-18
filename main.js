@@ -765,7 +765,7 @@ function registrarVoto(comicioAbierto) {
   console.log("-----------------------------------------------------------");
   console.log("Resultado de la consulta del padrón:", encontrado);
   console.log("-----------------------------------------------------------");
-  console.log("Valor de encontrado[0][4]:", encontrado[0][4]);
+  console.log("Valor de encontrado[4]:", encontrado[4]);
   console.log("-----------------------------------------------------------");
 
   // registro del voto en el padrón y presentación de estado del padrón después de registrar el voto
@@ -1167,13 +1167,13 @@ function estadoMesas(emPadron, emMesas) {
     }
     reporteMesa = `------------------------------------------------------------------------\n` +
       `Mesa: ${emMesa}, Emitidos: ${emVotaron}, Pendientes: ${emNoVotaron}\n`;
-    reporteMesas = reporteMesas + reporteMesa;
     console.log(reporteMesa);
     emResumenMesas.push([emMesa, emVotaron, emNoVotaron]);
     reporteMesas = reporteMesas + reporteMesa;
     emVotaron = 0;
     emNoVotaron = 0;
   }
+  alert(reporteMesas);
 }
 
 // 4.0 Función para construir el menú interactivo del subsistema
