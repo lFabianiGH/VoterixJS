@@ -698,12 +698,6 @@ const padron = [
 // padron.
 let mesas = [];
 
-// Constante que almacena la cantidad total de mesas habilitadas
-// en el padrón electoral
-const PADRON_TOTAL_MESAS = mesas.length;
-
-// Constante que almacena la cantidad total de electores por mesa
-const PADRON_TOTAL_ELECTORES = padron.length;
 
 // 2. Variables de estado
 
@@ -738,14 +732,20 @@ function iniciarSistemaElectoral(loginExitoso) {
 function cerrarSesion(loginExitoso) {
   console.log("Sesión finalizada.");
   loginExitoso = false;
+  return loginExitoso;
 }
 
+// 3.3. Función para ingresar un DNI, se evitan líneas repetidas
 const dniBuscado = () => {
   let dniVotante = parseInt(prompt("Ingrese DNI del elector:"));
-  return dniVotante;
+  if (dniVotante === null) {
+    return -1;
+  } else {
+    return dniVotante;
+  }
 };
 
-// 3.3. Función para registrar un voto
+// 3.4. Función para registrar un voto
 function registrarVoto(comicioAbierto) {
   if (!comicioAbierto) {
     alert("El comicio está cerrado. No se pueden registrar más votos.");
@@ -759,7 +759,7 @@ function registrarVoto(comicioAbierto) {
   // requerimiento de votante
   let dniVotante = dniBuscado();
   let encontrado = consultarPadron(dniVotante);
-  let electorEliminado = [];
+  //let electorEliminado = [];
 
   //estado de busqueda del votante en el padrón
   console.log("-----------------------------------------------------------");
@@ -776,28 +776,22 @@ function registrarVoto(comicioAbierto) {
     console.log("============================================================");
     return false;
   } else {
+    // comprueba si el elector ya emitió voto o no
     if (padron[encontrado[5]][4]) {
       console.log(`Elector ya votó.`);
       alert(`Elector ya votó.`);
       return false;
     } else {
       padron[encontrado[5]][4] = true;
-      console.log(
-        "============================================================",
-      );
-      console.log(
-        "Estado del Padrón después de REGISTRAR el voto del elector:",
-        padron,
-      );
-      console.log(
-        "============================================================",
-      );
+      console.log("============================================================",);
+      console.log("Estado del Padrón después de REGISTRAR el voto del elector:", padron,);
+      console.log("============================================================",);
       return true;
     }
   }
 }
 
-// 3.4. Función para desmarcar un voto
+// 3.5. Función para desmarcar un voto
 function desmarcarVoto(comicioAbierto) {
   if (!comicioAbierto) {
     alert("El comicio está cerrado. No se pueden desmarcar más votos.");
@@ -817,7 +811,7 @@ function desmarcarVoto(comicioAbierto) {
   console.log("-----------------------------------------------------------");
   console.log("Resultado de la consulta del padrón:", encontrado);
   console.log("-----------------------------------------------------------");
-  console.log("Valor de encontrado[0][4]:", encontrado[0][4]);
+  console.log("Valor de encontrado[4]:", encontrado[4]);
   console.log("-----------------------------------------------------------");
 
   // desmarcado del voto en el padrón y presentación de estado del padrón después de la operación de desmarcado
@@ -828,395 +822,477 @@ function desmarcarVoto(comicioAbierto) {
     console.log("============================================================");
     return false;
   } else {
+    // comprueba si el elector ya emitió voto o no
     if (!padron[encontrado[5]][4]) {
       console.log(`Elector aun no votó.`);
       alert(`Elector aun no votó.`);
       return false;
     } else {
       padron[encontrado[5]][4] = false;
-      console.log(
-        "============================================================",
-      );
-      console.log(
-        "Estado del Padrón después de DESMARCAR el voto del elector:",
-        padron,
-      );
-      console.log(
-        "============================================================",
-      );
+      console.log("============================================================",);
+      console.log("Estado del Padrón después de DESMARCAR el voto del elector:", padron,);
+      console.log("============================================================",);
       return true;
     }
   }
 }
 
-  // 3.5 Función para calcular el porcentaje de participación
-  const porcentaje = (localVotosEmitidos, localTotalElectores) =>
-    (localVotosEmitidos / localTotalElectores) * 100;
+// 3.6. Función para calcular el porcentaje de participación
+const porcentaje = (localVotosEmitidos, localTotalElectores) =>
+  (localVotosEmitidos / localTotalElectores) * 100;
 
-  // 3.6. Función flecha para solicitar contabilizar los votos emitidos
-  // sustituye a la variable votosEmitidos.
-  const votosEmitidos = () => {
-    let total = 0;
-    padron.forEach((fila) => {
-      if (fila[4] === true) {
-        total++;
-      }
-    });
-    return total;
-  };
+// 3.7. Función flecha para contabilizar los votos emitidos
+// sustituye a la variable votosEmitidos.
+const votosEmitidos = () => {
+  let total = 0;
+  // recorre padron de extremo a extremo
+  padron.forEach((fila) => {
+    // comprubena si emitió voto
+    if (fila[4] === true) {
+      total++;
+    }
+  });
+  return total;
+};
 
-  // 3.7. Función para crear el vector mesas las mesas habilitadas en el padrón electoral
-  const construirMesas = (padron) => {
-    let mesas = [];
-    padron.forEach((fila) => {
+// 3.8. Función para crear el vector mesas las mesas habilitadas en el padrón electoral
+const construirMesas = (padron) => {
+  let mesas = [];
+  // recorre todo el array padrón
+  padron.forEach(
+    // comprueba si la mesa del electo ya existe en el array mesas, en caso negativo la agrega
+    (fila) => {
       if (!mesas.includes(fila[2])) {
         mesas.push(fila[2]);
       }
-    });
-    //console.log('Mesas habilitadas en el padrón electoral:', mesas)
-    return mesas;
-  };
-
-  // 3.8 Función para calcular los votos pendientes
-  const pendientes = (localVotosEmitidos, localTotalElectores) =>
-    localTotalElectores - localVotosEmitidos;
-
-  // 3.9. Función para calcular el total de electores
-  // A continuación se presenta la versión 2 de la función electoresTotales,
-  // que devuelve un la cantidad total de electores a partir del método Length
-  const electoresTotales = (padron) => {
-    let totalElectores = padron.length;
-    return totalElectores;
-  };
-
-  // 3.10 Función para mostrar las estadísticas de votación
-  function verEstadisticas(
-    veVotosEmitidos,
-    vePorcentaje,
-    vePendientes,
-    veElectoresTotales,
-  ) {
-    let mensajeEstadisticas =
-      "ESTADÍSTICAS:\n" +
-      "- Padrón total: " +
-      veElectoresTotales +
-      "\n" +
-      "- Votos emitidos: " +
-      veVotosEmitidos +
-      "\n" +
-      "- Votos pendientes: " +
-      vePendientes +
-      "\n" +
-      "- Participación: " +
-      vePorcentaje.toFixed(2) +
-      "%";
-    console.log(mensajeEstadisticas);
-    alert(mensajeEstadisticas);
-  }
-
-  // 3.11 Función para cerrar el comicio
-  function cerrarComicio(ceComicioAbierto) {
-    if (!ceComicioAbierto) {
-      alert("El comicio ya está cerrado.");
-      return;
     }
-    alert("Comicio cerrado. No se podrán registrar más votos.");
-    return false;
-  }
+  );
+  //console.log('Mesas habilitadas en el padrón electoral:', mesas)
+  return mesas;
+};
 
-  // 3.12 Función para consultar el padrón electoral
-  function consultarPadron(dniConsulta, conDialogo = true) {
-    const encontrado = padron.some((fila) => fila.includes(dniConsulta));
-    if (encontrado) {
-      const fila = padron.find((fila) => fila.includes(dniConsulta));
-      if (conDialogo) {
-        alert(
-          "Elector encontrado:\n" +
-            "DNI: " +
-            fila[0] +
-            "\nNombre: " +
-            fila[1] +
-            "\nMesa: " +
-            fila[2] +
-            "\nOrden: " +
-            fila[3],
-        );
-      }
-      return [
-        fila[0],
-        fila[1],
-        fila[2],
+
+// 3.9. Función para calcular los votos pendientes
+const pendientes = (localVotosEmitidos, localTotalElectores) =>
+  localTotalElectores - localVotosEmitidos;
+
+// 3.10. Función para calcular el total de electores
+// A continuación se presenta la versión 2 de la función electoresTotales,
+// que devuelve un la cantidad total de electores a partir del método Length
+const electoresTotales = (padron) => {
+  let totalElectores = padron.length;
+  return totalElectores;
+};
+
+// 3.11. Función para mostrar las estadísticas de votación
+function verEstadisticas(veVotosEmitidos, vePorcentaje, vePendientes, veElectoresTotales,) {
+  // concatena y presenta en pantalla y por consola los valores significativos de la estadística
+  let mensajeEstadisticas =
+    "ESTADÍSTICAS:\n" +
+    "- Padrón total: " +
+    veElectoresTotales +
+    "\n" +
+    "- Votos emitidos: " +
+    veVotosEmitidos +
+    "\n" +
+    "- Votos pendientes: " +
+    vePendientes +
+    "\n" +
+    "- Participación: " +
+    vePorcentaje.toFixed(2) +
+    "%";
+  console.log(mensajeEstadisticas);
+  alert(mensajeEstadisticas);
+}
+
+// 3.12. Función para cerrar el comicio
+function cerrarComicio(ceComicioAbierto) {
+  if (!ceComicioAbierto) {
+    alert("El comicio ya está cerrado.");
+    return;
+  }
+  alert("Comicio cerrado. No se podrán registrar más votos.");
+  return false;
+}
+
+// 3.13. Función para consultar el padrón electoral
+// busca un dni en el padrón, si lo encuneta devuelve el registro completo del elector,
+// caso contrario devuelve un registro vacío.
+// Brinda la posibilidad de que funcione en modo interactivo o en modo silencioso con
+// retornos por consola unicamente.
+function consultarPadron(dniConsulta, conDialogo = true) {
+  const encontrado = padron.some((fila) => fila.includes(dniConsulta));
+  if (encontrado) {
+    const fila = padron.find((fila) => fila.includes(dniConsulta));
+    if (conDialogo) {
+      alert(
+        "Elector encontrado:\n" +
+        "DNI: " +
+        fila[0] +
+        "\nNombre: " +
+        fila[1] +
+        "\nMesa: " +
+        fila[2] +
+        "\nOrden: " +
         fila[3],
-        fila[4],
-        padron.indexOf(fila),
-      ];
-    } else {
-      if (conDialogo) {
-        alert("Elector no encontrado.");
-      }
-      return [0, "0", 0, 0, false, -1];
+      );
     }
-  }
-
-  // 3.13 función para actualizar la identidad de un elector siempre y cuando
-  // aún no haya emitido voto en el sistema, en cuyo caso será necesario
-  // desmarcar el voto previamente.
-  function sustituirIdentidadElector(dniSustituir) {
-    const elector = padron.find((fila) => fila.includes(dniSustituir));
-    if (elector) {
-      const index = padron.indexOf(elector);
-      let nuevoDNI = parseInt(prompt("Ingrese el nuevo DNI del elector:"));
-      // comprueba si el nuevo DNI ya existe en otro elector, en caso TRUE
-      // cancela la sustitución de identidad
-      let electorBuscado = consultarPadron(nuevoDNI, false);
-      console.log(electorBuscado);
-      console.log(electorBuscado[5]);
-      if (electorBuscado[5] !== -1) {
-        console.log(
-          `ERROR: DNI ${nuevoDNI}. El DNI especificado ya existe en el padrón para otro elector.`,
-        );
-        alert(
-          `ERROR: DNI ${nuevoDNI}. El DNI especificado ya existe en el padrón para otro elector.`,
-        );
-        return false;
-      }
-      const nuevoNombre = prompt("Ingrese el nuevo nombre del elector:");
-      if (!elector[4]) {
-        padron.splice(index, 1, [
-          nuevoDNI,
-          nuevoNombre,
-          elector[2],
-          elector[3],
-          false,
-        ]);
-        alert("Identidad del elector sustituida.");
-        console.log("Estado del padrón luego de actualizar (splice):", padron);
-        return [[nuevoDNI, nuevoNombre, elector[2], elector[3], false, index]];
-      } else {
-        alert("El elector ya emitió su voto y no puede ser modificado.");
-        return [[0, "", 0, 0, false, -1]];
-      }
-    } else {
+    return [fila[0], fila[1], fila[2], fila[3], fila[4], padron.indexOf(fila)];
+  } else {
+    if (conDialogo) {
       alert("Elector no encontrado.");
+    }
+    return [0, "0", 0, 0, false, -1];
+  }
+}
+
+// 3.14. función para actualizar la identidad de un elector siempre y cuando
+// aún no haya emitido voto en el sistema, en cuyo caso será necesario
+// desmarcar el voto previamente.
+function sustituirIdentidadElector(dniSustituir) {
+  // comrueba si el elector existe dentro del array padron
+  const elector = padron.find((fila) => fila.includes(dniSustituir));
+  if (elector) {
+    //busca el indice del elector en el array padron
+    const index = padron.indexOf(elector);
+
+    //requiere el nuevo nro de DNI
+    let nuevoDNI = parseInt(prompt("Ingrese el nuevo DNI del elector:"));
+
+    // comprueba si el nuevo DNI ya existe en otro elector, en caso TRUE
+    // cancela la sustitución de identidad
+    let electorBuscado = consultarPadron(nuevoDNI, false);
+    console.log(electorBuscado);
+    console.log(electorBuscado[5]);
+
+    if (electorBuscado[5] !== -1) {
+      console.log(`ERROR: DNI ${nuevoDNI}. El DNI especificado ya existe en el padrón para otro elector.`);
+      alert(`ERROR: DNI ${nuevoDNI}. El DNI especificado ya existe en el padrón para otro elector.`);
+      return false;
+    }
+
+    const nuevoNombre = prompt("Ingrese el nuevo nombre del elector:");
+    // comprueba si el elector preexistente en el padrón ya emitió voto, en caso TRUE
+    // rechaza toda modificación
+    if (!elector[4]) {
+      let electorEliminado = padron.splice(index, 1, [nuevoDNI, nuevoNombre, elector[2], elector[3], false]);
+      alert("Identidad del elector sustituida.");
+      console.log("Estado del padrón luego de actualizar (splice):", padron);
+      return [[electorEliminado[0], electorEliminado[1], electorEliminado[2], electorEliminado[3], electorEliminado[4], index]];
+    } else {
+      alert("El elector ya emitió su voto y no puede ser modificado.");
       return [[0, "", 0, 0, false, -1]];
     }
+  } else {
+    alert("Elector no encontrado.");
+    return [[0, "", 0, 0, false, -1]];
   }
+}
 
-  // 3.14 Función para crear una nueva mesa de votación en el array mesas.
-  // La nueva mesa existirá en principio como mesa vacía hasta que se agregue
-  // al menos un elector nuevo a la misma.
-  function agregarMesa(comicioAbierto) {
-    // si el comicio está cerrado impide la creación de mesas
-    if (!comicioAbierto) {
-      console.log(
-        "El comicio se encuentra cerrado. No se pueden agregar mesas.",
-      );
-      alert("El comicio se encuentra cerrado. No se pueden agregar mesas.");
-      return false;
-    }
-
-    // requiere el número de la nueva mesa
-    let nuevaMesa = parseInt(prompt("Ingrese el Nro. de mesa:"));
-
-    // valida que el número sea mayor que cero y distinto de null,
-    // NaN y Undefined
-    if (
-      nuevaMesa !== 0 &&
-      nuevaMesa !== null &&
-      nuevaMesa !== NaN &&
-      nuevaMesa !== undefined
-    ) {
-      let existeMesa = false;
-      console.log(mesas);
-      for (let mesa of mesas) {
-        if (mesa === nuevaMesa) {
-          existeMesa = true;
-          console.log(`ERROR: Mesa: ${nuevaMesa}. La mesa ya existe.`);
-          alert(`ERROR: Mesa: ${nuevaMesa}. La mesa ya existe.`);
-          return false;
-        }
-      }
-      if (!existeMesa) {
-        mesas.push(nuevaMesa);
-        console.log(`Mesa: ${nuevaMesa}. La mesa se agregó exitosamente.`);
-        alert(`Mesa: ${nuevaMesa}. La mesa se agregó exitosamente.`);
-        return true;
-      }
-    }
-  }
-
-  // 3.15 Función para Agregar un nuevo elector
-  // valida si el DNI ingresado, la mesa y el orden ya existen
-  function agregarElector(comicioAbierto) {
-    if (!comicioAbierto) {
-      console.log(
-        `Elcomicio se encuentra cerrado, no se pueden agregar electores.`,
-      );
-      alert(`Elcomicio se encuentra cerrado, no se pueden agregar electores.`);
-    }
-    let nuevoDNI = dniBuscado();
-    let elector = consultarPadron(nuevoDNI, false);
-    if (elector[4] === -1) {
-      let nuevoNombre = prompt("Ingrese el nombre del elector:");
-      let nuevaMesa = parseInt(prompt("Ingrese la mesa asignada:"));
-      let nuevoOrden = buscarOrden(nuevaMesa, mesas, padron);
-    }
-  }
-
-  // 3.16 funcion para validar si existe una mesa
-  function buscarMesa(bmMesa, bmMesas) {
-    for (const elementoMesa of bmMesas) {
-      if (elementoMesa == bmMesa) {
-        // al encontrar al menos una coincidencia significa que la mesa existe
-        // en la lista de mesas
-        console.log("bmMesa:", bmMesa);
-        console.log("elementoMesa:", bmMesa);
-        console.log("Retorno:", true);
-        return true;
-      }
-    }
-    console.log("bmMesa:", bmMesa);
-    console.log("elementoMesa:", bmMesa);
-    console.log("Retorno:", false);
+// 3.15. Función para crear una nueva mesa de votación en el array mesas.
+// La nueva mesa existirá en principio como mesa vacía hasta que se agregue
+// al menos un elector nuevo a la misma.
+function agregarMesa(comicioAbierto) {
+  // si el comicio está cerrado impide la creación de mesas
+  if (!comicioAbierto) {
+    console.log("El comicio se encuentra cerrado. No se pueden agregar mesas.");
+    alert("El comicio se encuentra cerrado. No se pueden agregar mesas.");
     return false;
   }
 
-  // 3.17 Función para determinar el mayor orden de mesa existente
-  function ultimoOrdenDeMesa(uoMesa, uoMesas, uoPadron) {
-    console.log(`uoMesa: ${uoMesa}`, `uoMesas: ${uoMesas}`);
-    if (!buscarMesa(uoMesa, uoMesas)) {
-      console.log(`MESA ${uoMesa}: La mesa no existe`);
-      return -1;
-    }
-    let ultimoOrden = 0;
-    console.log(`================= iteraciones de máximos =================`);
-    uoPadron.forEach((fila) => {
-      if (fila[2] === uoMesa && fila[3] > ultimoOrden) {
-        console.log(`Iteración --> Mesa: ${fila[2]}; orden ${fila[3]}`);
-        ultimoOrden = fila[3];
-      }
-    });
-    console.log(
-      `NUEVO MAXIMO ENCONTRADO MESA ${uoMesa}, ultimoOrden ${ultimoOrden}`,
-    );
-    return ultimoOrden;
-  }
+  // requiere el número de la nueva mesa
+  let nuevaMesa = parseInt(prompt("Ingrese el Nro. de mesa:"));
 
-  // 3.18. Agregar un nuevo elector al padrón
-  function nuevoElector(comicioAbierto) {
-    if (!comicioAbierto) {
-      console.log(
-        `Elcomicio se encuentra cerrado, no se pueden agregar electores.`,
-      );
-      alert(`Elcomicio se encuentra cerrado, no se pueden agregar electores.`);
-      return false;
-    }
-    // se requiere DNI, la comprobación por el momento es DNI mayor que cero
-    let nuevoDNI = parseInt(prompt(`Ingrese el DNI del elector:`));
-    if (nuevoDNI > 0) {
-      // comprueba que el dni no exista ya en el padrón
-      let encontrado = consultarPadron(nuevoDNI, false);
-      // la función consultarPadron (... , ...) devuelve -1 en la posición [4]
-      // si el DNI no existe en padron[]
-      if (encontrado[5] > -1) {
-        console.log(`El DNI ingresado ya existe en la base de datos.`);
-        alert(`El DNI ingresado ya existe en la base de datos.`);
+  // valida que el número sea mayor que cero y distinto de null,
+  // NaN y Undefined
+  if (!Number.isNaN(nuevaMesa) && nuevaMesa > 0 && nuevaMesa !== null && nuevaMesa && nuevaMesa !== undefined) {
+    let existeMesa = false;
+    console.log(mesas);
+
+    // comprueba si la mesa existe previamente, en caso afirmativo (existe) aborta la ejecución
+    for (let mesa of mesas) {
+      if (mesa === nuevaMesa) {
+        existeMesa = true;
+        console.log(`ERROR: Mesa: ${nuevaMesa}. La mesa ya existe.`);
+        alert(`ERROR: Mesa: ${nuevaMesa}. La mesa ya existe.`);
         return false;
-      } else {
-        // si DNI ok se requiere mesa
-        let neMesa = parseInt(
-          prompt(`Ingrese la mesa en la que agrega el elector`),
-        );
-
-        // se comprueba que la mesa exista en padrón
-        if (!buscarMesa(neMesa, mesas)) {
-          // mesa inexistente aborta el proceso
-          console.log(
-            `La mesa solicitado no existe. Deberá crearla antes de agregar electores nuevos`,
-          );
-          alert(
-            `La mesa solicitado no existe. Deberá crearla antes de agregar electores nuevos`,
-          );
-          return false;
-        }
-        let nuevoNombre = prompt("Ingrese el nuevo nombre del elector:");
-        let neNuevoOrden = ultimoOrdenDeMesa(neMesa, mesas, padron) + 1;
-
-        // construye registro de datos
-        let nuevoElector = [nuevoDNI, nuevoNombre, neMesa, neNuevoOrden, false];
-
-        // se agrega al final
-        padron.push(nuevoElector);
       }
+    }
+
+    // si la mesa no existe la crea
+    if (!existeMesa) {
+      mesas.push(nuevaMesa);
+      console.log(`Mesa: ${nuevaMesa}. La mesa se agregó exitosamente.`);
+      alert(`Mesa: ${nuevaMesa}. La mesa se agregó exitosamente.`);
+      return true;
     }
   }
+}
 
-  // 3.19. Eliminar el ultimo elector agregado
-  function eliminarUltimoElector(comicioAbierto) {
-    if (!comicioAbierto) {
-      console.log(
-        `Elcomicio se encuentra cerrado, no se pueden eliminar electores.`,
-      );
-      alert(`Elcomicio se encuentra cerrado, no se pueden eliminar electores.`);
-      return false;
+// 3.16. funcion para validar si existe una mesa
+function buscarMesa(bmMesa, bmMesas) {
+  for (const elementoMesa of bmMesas) {
+    if (elementoMesa == bmMesa) {
+      // al encontrar al menos una coincidencia significa que la mesa existe
+      // en la lista de mesas
+      console.log("bmMesa:", bmMesa);
+      console.log("elementoMesa:", bmMesa);
+      console.log("Retorno:", true);
+      return true;
     }
+  }
+  console.log("bmMesa:", bmMesa);
+  console.log("elementoMesa:", bmMesa);
+  console.log("Retorno:", false);
+  return false;
+}
 
-    if (!padron[padron.length - 1][4]) {
-      if (padron.length > 0) {
-        let electorEliminado = padron.pop();
-        alert(
-          "Elector eliminado:\n" +
-            "DNI: " +
-            electorEliminado[0] +
-            "\nNombre: " +
-            electorEliminado[1] +
-            "\nMesa: " +
-            electorEliminado[2] +
-            "\nOrden: " +
-            electorEliminado[3] +
-            "\n\n" +
-            "El elector eliminado exitosamente.",
-        );
-        return electorEliminado;
-      } else {
-        console.log(`El padrón está vacío.`);
-        alert(`El padrón está vacío.`);
-      }
+// 3.17. Función para determinar el mayor orden de mesa existente
+function ultimoOrdenDeMesa(uoMesa, uoMesas, uoPadron) {
+  console.log(`uoMesa: ${uoMesa}`, `uoMesas: ${uoMesas}`);
+  if (!buscarMesa(uoMesa, uoMesas)) {
+    console.log(`MESA ${uoMesa}: La mesa no existe`);
+    return -1;
+  }
+  let ultimoOrden = 0;
+  console.log(`================= iteraciones de máximos =================`);
+  uoPadron.forEach((fila) => {
+    if (fila[2] === uoMesa && fila[3] > ultimoOrden) {
+      console.log(`Iteración --> Mesa: ${fila[2]}; orden ${fila[3]}`);
+      ultimoOrden = fila[3];
+    }
+  });
+  console.log(
+    `NUEVO MAXIMO ENCONTRADO MESA ${uoMesa}, ultimoOrden ${ultimoOrden}`,
+  );
+  return ultimoOrden;
+}
+
+// 3.18. Agregar un nuevo elector al padrón
+function nuevoElector(comicioAbierto) {
+  if (!comicioAbierto) {
+    console.log(`Elcomicio se encuentra cerrado, no se pueden agregar electores.`);
+    alert(`Elcomicio se encuentra cerrado, no se pueden agregar electores.`);
+    return false;
+  }
+  // se requiere DNI, la comprobación por el momento es DNI mayor que cero
+  let nuevoDNI = parseInt(prompt(`Ingrese el DNI del elector:`));
+  if (nuevoDNI > 0) {
+    // comprueba que el dni no exista ya en el padrón
+    let encontrado = consultarPadron(nuevoDNI, false);
+    // la función consultarPadron (... , ...) devuelve -1 en la posición [4]
+    // si el DNI no existe en padron[]
+    if (encontrado[5] > -1) {
+      console.log(`El DNI ingresado ya existe en la base de datos.`);
+      alert(`El DNI ingresado ya existe en la base de datos.`);
+      return false;
     } else {
+      // si DNI ok se requiere mesa
+      let neMesa = parseInt(prompt(`Ingrese la mesa en la que agrega el elector`));
+
+      // se comprueba que la mesa exista en padrón
+      if (!buscarMesa(neMesa, mesas)) {
+        // mesa inexistente aborta el proceso
+        console.log(`La mesa solicitado no existe. Deberá crearla antes de agregar electores nuevos`);
+        alert(`La mesa solicitado no existe. Deberá crearla antes de agregar electores nuevos`);
+        return false;
+      }
+      let nuevoNombre = prompt("Ingrese el nuevo nombre del elector:");
+      let neNuevoOrden = ultimoOrdenDeMesa(neMesa, mesas, padron) + 1;
+
+      // construye registro de datos
+      let nuevoElector = [nuevoDNI, nuevoNombre, neMesa, neNuevoOrden, false];
+
+      // se agrega al final
+      padron.push(nuevoElector);
+      alert(`Elector agregado exitosamente`);
+
+    }
+  }
+}
+
+// 3.19. Eliminar el ultimo elector agregado
+function eliminarUltimoElector(comicioAbierto) {
+  if (!comicioAbierto) {
+    console.log(`Elcomicio se encuentra cerrado, no se pueden eliminar electores.`);
+    alert(`Elcomicio se encuentra cerrado, no se pueden eliminar electores.`);
+    return false;
+  }
+
+  if (padron.length > 0) {
+    if (!padron[padron.length - 1][4]) {
+      let electorEliminado = padron.pop();
       alert(
-        `El elector ya emitió su voto. Si desea eliminar primero deberá desmarcar su voto.`,
+        "Elector eliminado:\n" +
+        "DNI: " +
+        electorEliminado[0] +
+        "\nNombre: " +
+        electorEliminado[1] +
+        "\nMesa: " +
+        electorEliminado[2] +
+        "\nOrden: " +
+        electorEliminado[3] +
+        "\n\n" +
+        "El elector eliminado exitosamente.",
       );
+      return electorEliminado;
+    } else {
+      alert(`El elector ya emitió su voto. Si desea eliminar primero deberá desmarcar su voto.`);
       return [];
     }
+  } else {
+    console.log(`El padrón está vacío.`);
+    alert(`El padrón está vacío.`);
+    return [];
   }
+}
 
-  // 4.0 Función para construir el menú interactivo del subsistema
-  // de administración del padrón electoral
-  function administrarPadron() {
-    opcion = "";
-    // Bucle subsistema para administrar el padrón electoral
+// 3.20. Ver el estado de mesas
+function estadoMesas(emPadron, emMesas) {
+  let emVotaron = 0;
+  let emNoVotaron = 0;
+  const emResumenMesas = [];
+  let reporteMesa = ``;
+  let reporteMesas = ``;
+
+  for (let emMesa of emMesas) {
+    for (let emElector of emPadron) {
+      if (emElector[2] === emMesa) {
+        if (emElector[4]) {
+          emVotaron++;
+        } else {
+          emNoVotaron++;
+        }
+      }
+    }
+    reporteMesa = `------------------------------------------------------------------------\n` +
+      `Mesa: ${emMesa}, Emitidos: ${emVotaron}, Pendientes: ${emNoVotaron}\n`;
+    reporteMesas = reporteMesas + reporteMesa;
+    console.log(reporteMesa);
+    emResumenMesas.push([emMesa, emVotaron, emNoVotaron]);
+    reporteMesas = reporteMesas + reporteMesa;
+    emVotaron = 0;
+    emNoVotaron = 0;
+  }
+}
+
+// 4.0 Función para construir el menú interactivo del subsistema
+// de administración del padrón electoral
+function administrarPadron() {
+  let electorEliminado = [];
+  let opcion = "";
+  // Bucle subsistema para administrar el padrón electoral
+  // El bucle se ejecuta mientras la opción no sea "00" (Cerrar sesión) y no sea null (cancelar prompt)
+  // Controlar el retorno de null es determinante para evitar un bucle infinito en caso de que el usuario cancele el prompt
+  while (opcion !== "00" && opcion !== null) {
+    opcion = prompt(
+      "ADMINISTRACIÓN DEL PADRÓN ELECTORAL\n" +
+      "01. Registrar ELECTOR OMITIDO \n" +
+      "02. Deshacer último REGISTRO DE ELECTOr OMITIDO\n" +
+      "03. Consultar padrón\n" +
+      "04. SUSTITUIR/RECTIFICAR IDENTIDAD DEL ELECTOR\n" +
+      "05. HABILITAR NUEVA MESA\n" +
+      "00. VOLVER AL MENÚ PRINCIPAL",
+    );
+
+    switch (opcion) {
+      // Registrar nuevo elector
+      case "01":
+        nuevoElector(comicioAbierto);
+        break;
+
+      // Eliminar elector existente
+      case "02":
+        electorEliminado = eliminarUltimoElector(comicioAbierto);
+        break;
+
+      // Consulta de padrón
+      case "03":
+        let dniConsulta = dniBuscado();
+        let resultado = consultarPadron(dniConsulta);
+        console.log("Resultado de la consulta del padrón:", resultado);
+        break;
+
+      case "04":
+        let dniSustituir = dniBuscado();
+        let resultadoSustituir = sustituirIdentidadElector(dniSustituir);
+        console.log(
+          "Resultado de la sustitución de identidad:",
+          resultadoSustituir,
+        );
+        break;
+
+      case "05":
+        agregarMesa(comicioAbierto);
+        break;
+
+      // Cierre de sesión por opción del usuario o cancelación del prompt
+      case "00":
+      case null:
+        return null;
+
+      // Manejo de opciones inválidas (opciones inexistentes en el menú)
+      default:
+        alert("Opción no válida.");
+        break;
+    }
+  }
+}
+
+// 5.0 Función para construir el menú interactivo del sistema electoral
+function constructorSistema() {
+  loginExitoso = iniciarSistemaElectoral(loginExitoso);
+
+  if (loginExitoso) {
+    let opcion = "";
+
+    // Bucle principal del sistema electoral
     // El bucle se ejecuta mientras la opción no sea "00" (Cerrar sesión) y no sea null (cancelar prompt)
     // Controlar el retorno de null es determinante para evitar un bucle infinito en caso de que el usuario cancele el prompt
     while (opcion !== "00" && opcion !== null) {
       opcion = prompt(
-        "ADMINISTRACIÓN DEL PADRÓN ELECTORAL\n" +
-          "01. Registrar ELECTOR OMITIDO \n" +
-          "02. Deshacer último REGISTRO DE ELECTOr OMITIDO\n" +
-          "03. Consultar padrón\n" +
-          "04. SUSTITUIR/RECTIFICAR IDENTIDAD DEL ELECTOR\n" +
-          "05. HABILITAR NUEVA MESA\n" +
-          "00. VOLVER AL MENÚ PRINCIPAL",
+        "SISTEMA ELECTORAL\n" +
+        "01. Registrar voto\n" +
+        "02. Desmarcar voto\n" +
+        "03. Consultar padrón\n" +
+        "04. Administrar padrón\n" +
+        "05. Estado de mesas\n" +
+        "08. Cerrar comicio\n" +
+        "09. Ver estadísticas\n" +
+        "00. Cerrar sesión",
       );
 
       switch (opcion) {
-        // Registrar nuevo elector
+        // Registro de votos
         case "01":
-          nuevoElector(comicioAbierto);
+          if (registrarVoto(comicioAbierto)) {
+            console.log(
+              "Voto registrado. Total de votos emitidos: " + votosEmitidos(),
+            );
+            alert("Voto registrado con éxito.");
+          } else {
+            console.log(
+              "No se pudo registrar el voto. Total de votos emitidos: " +
+              votosEmitidos(),
+            );
+            alert("No se pudo registrar el voto.");
+          }
           break;
 
-        // Eliminar elector existente
+        // Desmarcar voto
         case "02":
-          electorEliminado = eliminarUltimoElector(comicioAbierto);
+          if (desmarcarVoto(comicioAbierto)) {
+            console.log(
+              "Voto desmarcado. Total de votos emitidos: " + votosEmitidos(),
+            );
+            alert("Voto desmarcado con éxito.");
+          } else {
+            console.log(
+              "No se pudo desmarcar el voto. Total de votos emitidos: " +
+              votosEmitidos(),
+            );
+            alert("No se pudo desmarcar el voto.");
+          }
           break;
 
         // Consulta de padrón
@@ -1226,22 +1302,35 @@ function desmarcarVoto(comicioAbierto) {
           console.log("Resultado de la consulta del padrón:", resultado);
           break;
 
+        // Administrar padrón
         case "04":
-          let dniSustituir = dniBuscado();
-          let resultadoSustituir = sustituirIdentidadElector(dniSustituir);
-          console.log(
-            "Resultado de la sustitución de identidad:",
-            resultadoSustituir,
-          );
+          administrarPadron(comicioAbierto);
           break;
 
+        // Mostrar el estado de las mesas
         case "05":
-          agregarMesa(comicioAbierto);
+          estadoMesas(padron, mesas);
+          break;
+
+        // Cierre de comicio
+        case "08":
+          comicioAbierto = cerrarComicio(comicioAbierto);
+          break;
+
+        // Estadísticas de votación
+        case "09":
+          verEstadisticas(
+            votosEmitidos(),
+            porcentaje(votosEmitidos(), padron.length),
+            pendientes(votosEmitidos(), padron.length),
+            padron.length,
+          );
           break;
 
         // Cierre de sesión por opción del usuario o cancelación del prompt
         case "00":
         case null:
+          loginExitoso = cerrarSesion(loginExitoso);
           return null;
 
         // Manejo de opciones inválidas (opciones inexistentes en el menú)
@@ -1251,101 +1340,5 @@ function desmarcarVoto(comicioAbierto) {
       }
     }
   }
-
-  // 5.0 Función para construir el menú interactivo del sistema electoral
-  function constructorSistema() {
-    loginExitoso = iniciarSistemaElectoral(loginExitoso);
-
-    if (loginExitoso) {
-      let opcion = "";
-
-      // Bucle principal del sistema electoral
-      // El bucle se ejecuta mientras la opción no sea "00" (Cerrar sesión) y no sea null (cancelar prompt)
-      // Controlar el retorno de null es determinante para evitar un bucle infinito en caso de que el usuario cancele el prompt
-      while (opcion !== "00" && opcion !== null) {
-        opcion = prompt(
-          "SISTEMA ELECTORAL\n" +
-            "01. Registrar voto\n" +
-            "02. Desmarcar voto\n" +
-            "03. Consultar padrón\n" +
-            "04. Administrar padrón\n" +
-            "08. Cerrar comicio\n" +
-            "09. Ver estadísticas\n" +
-            "00. Cerrar sesión",
-        );
-
-        switch (opcion) {
-          // Registro de votos
-          case "01":
-            if (registrarVoto(comicioAbierto)) {
-              console.log(
-                "Voto registrado. Total de votos emitidos: " + votosEmitidos(),
-              );
-              alert("Voto registrado con éxito.");
-            } else {
-              console.log(
-                "No se pudo registrar el voto. Total de votos emitidos: " +
-                  votosEmitidos(),
-              );
-              alert("No se pudo registrar el voto.");
-            }
-            break;
-
-          // Desmarcar voto
-          case "02":
-            if (desmarcarVoto(comicioAbierto)) {
-              console.log(
-                "Voto desmarcado. Total de votos emitidos: " + votosEmitidos(),
-              );
-              alert("Voto desmarcado con éxito.");
-            } else {
-              console.log(
-                "No se pudo desmarcar el voto. Total de votos emitidos: " +
-                  votosEmitidos(),
-              );
-              alert("No se pudo desmarcar el voto.");
-            }
-            break;
-
-          // Consulta de padrón
-          case "03":
-            let dniConsulta = dniBuscado();
-            let resultado = consultarPadron(dniConsulta);
-            console.log("Resultado de la consulta del padrón:", resultado);
-            break;
-
-          // Administrar padrón
-          case "04":
-            administrarPadron(comicioAbierto);
-            break;
-
-          // Cierre de comicio
-          case "08":
-            comicioAbierto = cerrarComicio(comicioAbierto);
-            break;
-
-          // Estadísticas de votación
-          case "09":
-            verEstadisticas(
-              votosEmitidos(),
-              porcentaje(votosEmitidos(), PADRON_TOTAL_ELECTORES),
-              pendientes(votosEmitidos(), PADRON_TOTAL_ELECTORES),
-              PADRON_TOTAL_ELECTORES,
-            );
-            break;
-
-          // Cierre de sesión por opción del usuario o cancelación del prompt
-          case "00":
-          case null:
-            loginExitoso = cerrarSesion(loginExitoso);
-            return null;
-
-          // Manejo de opciones inválidas (opciones inexistentes en el menú)
-          default:
-            alert("Opción no válida.");
-            break;
-        }
-      }
-    }
-  }
+}
 
